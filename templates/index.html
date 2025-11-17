@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inventory Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background: radial-gradient(circle at top, rgba(59, 130, 246, 0.15), transparent 50%), #0f172a;
+        color: #e2e8f0;
+      }
+      ::selection {
+        background: #2563eb;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen">
+    <div class="max-w-6xl mx-auto px-4 py-10 space-y-10">
+      <header class="text-center space-y-3">
+        <p class="text-sm uppercase tracking-[0.4em] text-sky-300">Inventory Console</p>
+        <h1 class="text-4xl md:text-5xl font-semibold text-white">Real-time stock visibility</h1>
+        <p class="text-slate-300 max-w-3xl mx-auto">
+          Record every SKU at every location, inspect status, and keep the team aligned without spreadsheets.
+        </p>
+      </header>
+
+      <section class="grid gap-6 lg:grid-cols-[360px,1fr]">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 shadow-xl shadow-slate-900/40 space-y-5">
+          <p class="text-slate-400 text-sm uppercase tracking-[0.3em]">Add stock</p>
+          <form id="item-form" class="space-y-4">
+            <div>
+              <label class="block text-slate-300 text-sm">Name</label>
+              <input name="name" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-slate-300 text-sm">SKU</label>
+              <input name="sku" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-slate-300 text-sm">Location</label>
+              <input name="location" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-sky-500" />
+            </div>
+            <div>
+              <label class="block text-slate-300 text-sm">Quantity</label>
+              <input name="quantity" type="number" min="0" required class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 focus:outline-none focus:border-sky-500" />
+            </div>
+            <button class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-500 text-white font-semibold shadow-lg shadow-indigo-500/40 hover:scale-[1.01] transition">
+              Save Item
+            </button>
+            <p id="form-message" class="text-xs text-emerald-300" aria-live="polite"></p>
+          </form>
+        </div>
+
+        <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow-xl shadow-slate-900/40">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-xl font-semibold text-white">Stock overview</h2>
+            <span class="text-xs text-slate-400">Live refresh</span>
+          </div>
+          <div id="items" class="space-y-4"></div>
+          <p id="empty-state" class="text-slate-400 text-sm text-center">Loading inventory…</p>
+        </div>
+      </section>
+    </div>
+    <script>
+      const form = document.getElementById('item-form');
+      const itemsEl = document.getElementById('items');
+      const messageEl = document.getElementById('form-message');
+      const emptyEl = document.getElementById('empty-state');
+
+      async function loadItems() {
+        emptyEl.textContent = 'Loading inventory…';
+        itemsEl.innerHTML = '';
+        try {
+          const res = await fetch('/api/v1/items?limit=50');
+          const data = await res.json();
+          if (!data.length) {
+            emptyEl.textContent = 'No items recorded yet.';
+            return;
+          }
+          emptyEl.textContent = '';
+          data.forEach(item => {
+            const card = document.createElement('article');
+            card.className = 'bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col gap-2';
+            card.innerHTML = `
+              <div class="flex items-center justify-between">
+                <div>
+                  <p class="text-sm uppercase tracking-[0.3em] text-slate-500">${item.location}</p>
+                  <h3 class="text-lg font-semibold text-white">${item.name}</h3>
+                </div>
+                <span class="text-sm text-green-400 font-semibold">x${item.quantity}</span>
+              </div>
+              <p class="text-xs text-slate-400">SKU ${item.sku}</p>
+              <div class="text-xs text-slate-500 flex gap-3">
+                <span>Updated ${new Date(item.updated_at).toLocaleString()}</span>
+                <button data-id="${item.id}" class="ml-auto text-slate-200 hover:text-rose-400 text-sm delete-btn">Remove</button>
+              </div>
+            `;
+            itemsEl.appendChild(card);
+          });
+        } catch (err) {
+          emptyEl.textContent = 'Unable to load inventory right now.';
+        }
+      }
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        messageEl.textContent = '';
+        const formData = new FormData(form);
+        const payload = {
+          name: formData.get('name')?.toString() ?? '',
+          sku: formData.get('sku')?.toString() ?? '',
+          location: formData.get('location')?.toString() ?? '',
+          quantity: Number(formData.get('quantity')),
+        };
+        try {
+          const res = await fetch('/api/v1/items', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          if (!res.ok) {
+            const err = await res.json();
+            throw new Error(err.error ?? 'Unable to save');
+          }
+          form.reset();
+          messageEl.textContent = 'Item saved successfully.';
+          await loadItems();
+        } catch (error) {
+          messageEl.textContent = error.message;
+        }
+      });
+
+      itemsEl.addEventListener('click', async (event) => {
+        if (!event.target.matches('.delete-btn')) {
+          return;
+        }
+        const id = event.target.getAttribute('data-id');
+        if (!id) {
+          return;
+        }
+        try {
+          await fetch(`/api/v1/items/${id}`, { method: 'DELETE' });
+          await loadItems();
+        } catch (err) {
+          console.error(err);
+        }
+      });
+
+      loadItems();
+      setInterval(loadItems, 45000);
+    </script>
+  </body>
+</html>
