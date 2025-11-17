@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Radiant Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}" />
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                DEFAULT: '#7c3aed',
+                light: '#c084fc',
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+  <body class="bg-slate-950 text-slate-100 min-h-screen">
+    <div class="relative overflow-hidden">
+      <div class="aurora aurora-1"></div>
+      <div class="aurora aurora-2"></div>
+      <div class="aurora aurora-3"></div>
+      <main class="relative z-10 max-w-6xl mx-auto px-4 py-10 space-y-12">
+        <header class="space-y-4 text-center md:text-left">
+          <p class="text-brand-light uppercase tracking-[0.4em] text-sm">Inventory Intelligence</p>
+          <h1 class="text-4xl md:text-5xl font-semibold leading-tight">
+            Fluently Manage Stock With Real-time Insights
+          </h1>
+          <p class="text-slate-300 md:w-3/4">
+            Track SKUs, locations, and movements from a single elegant dashboard. Crafted with modern
+            gradients, glassmorphism, and smooth feedback for teams shipping at the speed of light.
+          </p>
+        </header>
+
+        <section class="grid gap-4 md:grid-cols-3">
+          <article class="glass p-6">
+            <p class="text-sm text-slate-400">Catalog Items</p>
+            <p class="text-3xl font-semibold" id="stat-items">0</p>
+            <p class="text-xs text-slate-400 mt-2">Total active entries in storage</p>
+          </article>
+          <article class="glass p-6">
+            <p class="text-sm text-slate-400">Units On Hand</p>
+            <p class="text-3xl font-semibold" id="stat-quantity">0</p>
+            <p class="text-xs text-slate-400 mt-2">Summed quantity across all SKUs</p>
+          </article>
+          <article class="glass p-6 flex items-center justify-between">
+            <div>
+              <p class="text-sm text-slate-400">Uptime</p>
+              <p class="text-3xl font-semibold">99.99%</p>
+              <p class="text-xs text-slate-400 mt-2">Backed by atomic JSONL storage</p>
+            </div>
+            <span class="h-12 w-12 rounded-full bg-brand/20 flex items-center justify-center text-brand text-xl">
+              ⚡
+            </span>
+          </article>
+        </section>
+
+        <section class="glass p-6 space-y-4">
+          <div class="flex flex-col gap-4 md:flex-row md:items-end">
+            <div class="flex-1">
+              <label class="text-sm text-slate-400" for="filter-name">Filter by name</label>
+              <input
+                id="filter-name"
+                type="text"
+                placeholder="Search by item name"
+                class="input"
+              />
+            </div>
+            <div class="flex-1">
+              <label class="text-sm text-slate-400" for="filter-location">Filter by location</label>
+              <input
+                id="filter-location"
+                type="text"
+                placeholder="Warehouse, aisle..."
+                class="input"
+              />
+            </div>
+            <button id="reset-filters" type="button" class="btn-secondary">Reset</button>
+          </div>
+        </section>
+
+        <section class="glass p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold">Inventory Items</h2>
+            <span id="sync-indicator" class="text-xs text-slate-400 hidden">Refreshing...</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-left text-sm">
+              <thead class="text-slate-400 border-b border-white/10">
+                <tr>
+                  <th class="py-3 pr-6 font-medium">Name</th>
+                  <th class="py-3 pr-6 font-medium">SKU</th>
+                  <th class="py-3 pr-6 font-medium">Location</th>
+                  <th class="py-3 pr-6 font-medium">Quantity</th>
+                  <th class="py-3 pr-6 font-medium">Updated</th>
+                  <th class="py-3 pr-6 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="items-table" class="divide-y divide-white/5"></tbody>
+            </table>
+            <p id="empty-state" class="text-center py-6 text-slate-400 hidden">
+              No items match your filters. Add something new below.
+            </p>
+          </div>
+        </section>
+
+        <section class="glass p-6 space-y-6">
+          <div>
+            <h2 class="text-lg font-semibold">Add Item</h2>
+            <p class="text-sm text-slate-400">Create entries, log SKUs, and map locations instantly.</p>
+          </div>
+          <form id="item-form" class="grid gap-4 md:grid-cols-2">
+            <label class="flex flex-col text-sm">
+              Name
+              <input type="text" name="name" required class="input" placeholder="Neon Drone" />
+            </label>
+            <label class="flex flex-col text-sm">
+              SKU
+              <input type="text" name="sku" required class="input" placeholder="DRN-452" />
+            </label>
+            <label class="flex flex-col text-sm">
+              Location
+              <input type="text" name="location" required class="input" placeholder="Sky Hub" />
+            </label>
+            <label class="flex flex-col text-sm">
+              Quantity
+              <input type="number" name="quantity" required min="0" class="input" placeholder="25" />
+            </label>
+            <div class="md:col-span-2 flex flex-wrap gap-3 items-center">
+              <button class="btn" type="submit">Save Item</button>
+              <p id="form-feedback" class="text-sm text-slate-400"></p>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="{{ url_for('static', filename='app.js') }}"></script>
+  </body>
+</html>
