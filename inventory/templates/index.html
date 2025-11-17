@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Inventory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen p-6">
+    <div class="container mx-auto">
+      <div class="bg-white shadow rounded-lg p-6">
+        <h1 class="text-2xl font-bold mb-4">Inventory</h1>
+        <form id="create-form" class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+          <input id="name" placeholder="Name" class="border p-2 rounded" required>
+          <input id="quantity" placeholder="Quantity" type="number" class="border p-2 rounded" required>
+          <input id="location" placeholder="Location" class="border p-2 rounded">
+          <input id="sku" placeholder="SKU (optional)" class="border p-2 rounded">
+          <button class="bg-blue-600 text-white p-2 rounded">Create</button>
+        </form>
+        <div id="items" class="space-y-2"></div>
+      </div>
+    </div>
+
+    <script>
+      async function fetchItems() {
+        try {
+          const resp = await fetch('/api/v1/items');
+          if (!resp.ok) { throw new Error('Failed to fetch'); }
+          const data = await resp.json();
+          const itemsEl = document.getElementById('items');
+          itemsEl.innerHTML = '';
+          data.items.forEach(i => {
+            const div = document.createElement('div');
+            div.className='p-3 border rounded flex justify-between items-center gap-4';
+            div.id = `item-${i.id}`;
+            div.innerHTML = `
+              <div class=\"flex-1\"> 
+                <div class=\"font-semibold\">${i.name}</div>
+                <div class=\"text-sm text-gray-500\">${i.location || ''} • qty: ${i.quantity}</div>
+                <div class=\"text-xs text-gray-400 mt-1\">SKU: ${i.sku || '—'} • Created: ${i.created_at} • Updated: ${i.updated_at}</div>
+              </div>
+              <div class=\"flex-none ml-4\">
+                <button class=\"px-3 py-1 mr-1 text-sm border rounded hover:bg-gray-100\" onclick=\"viewItem('${i.id}')\">View</button>
+                <button class=\"px-3 py-1 mr-1 text-sm bg-yellow-500 text-white rounded\" onclick=\"startEdit('${i.id}')\">Edit</button>
+                <button class=\"px-3 py-1 text-sm bg-red-600 text-white rounded\" onclick=\"deleteItem('${i.id}')\">Delete</button>
+              </div>
+            `;
+            itemsEl.appendChild(div);
+          });
+        } catch (e) {
+          console.error(e);
+        }
+      }
+
+      function viewItem(id) {
+        const el = document.getElementById(`item-${id}`);
+        if (!el) return;
+        alert(el.innerText);
+      }
+
+      function startEdit(id) {
+        const el = document.getElementById(`item-${id}`);
+        if (!el) return;
+        // find values and replace content with an edit form
+        const name = el.querySelector('.font-semibold').innerText;
+        const meta = el.querySelector('.text-sm').innerText;
+        const skuLine = el.querySelector('.text-xs').innerText;
+
+        // parse values from text
+        const qtyMatch = meta.match(/qty: (\d+)/);
+        const qty = qtyMatch ? qtyMatch[1] : '';
+        const locationMatch = meta.match(/^(.+) • qty:/);
+        const location = locationMatch ? locationMatch[1].trim() : '';
+
+        const currentSku = (skuLine.match(/SKU: ([^•]*)/) || [null, ''])[1].trim();
+
+        el.innerHTML = `
+          <div class=\"flex-1 grid grid-cols-1 md:grid-cols-3 gap-2\">
+            <input id=\"edit-name-${id}\" class=\"border p-2 rounded\" value=\"${escapeHtml(name)}\" />
+            <input id=\"edit-quantity-${id}\" class=\"border p-2 rounded\" value=\"${qty}\" type=\"number\" />
+            <input id=\"edit-location-${id}\" class=\"border p-2 rounded\" value=\"${escapeHtml(location)}\" />
+            <input id=\"edit-sku-${id}\" class=\"border p-2 rounded md:col-span-2\" placeholder=\"SKU\" value=\"${escapeHtml(currentSku)}\" />
+          </div>
+          <div class=\"flex-none ml-4\">
+            <button class=\"px-3 py-1 mr-1 text-sm bg-green-600 text-white rounded\" onclick=\"saveItem('${id}')\">Save</button>
+            <button class=\"px-3 py-1 text-sm border rounded\" onclick=\"cancelEdit('${id}')\">Cancel</button>
+          </div>
+        `;
+      }
+
+      async function saveItem(id) {
+        const name = document.getElementById(`edit-name-${id}`).value;
+        const quantity = parseInt(document.getElementById(`edit-quantity-${id}`).value);
+        const location = document.getElementById(`edit-location-${id}`).value;
+        const sku = document.getElementById(`edit-sku-${id}`).value;
+        try {
+          const r = await fetch(`/api/v1/items/${id}`, { method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ name, quantity, location, sku }) });
+          if (!r.ok) {
+            const err = await r.json();
+            alert('Update failed: ' + (err.error || r.statusText));
+            return;
+          }
+          await fetchItems();
+        } catch (e) {
+          alert('Update failed: ' + e);
+        }
+      }
+
+      async function deleteItem(id) {
+        if (!confirm('Delete item?')) return;
+        try {
+          const r = await fetch(`/api/v1/items/${id}`, { method: 'DELETE' });
+          if (!r.ok) {
+            const err = await r.json();
+            alert('Delete failed: ' + (err.error || r.statusText));
+            return;
+          }
+          await fetchItems();
+        } catch (e) {
+          alert('Delete failed: ' + e);
+        }
+      }
+
+      function cancelEdit(id) {
+        fetchItems();
+      }
+
+      function escapeHtml(unsafe) {
+        return unsafe
+          .replaceAll('&','&amp;')
+          .replaceAll('<','&lt;')
+          .replaceAll('>','&gt;')
+          .replaceAll('"','&quot;')
+          .replaceAll("'","&#039;");
+      }
+
+      document.getElementById('create-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('name').value;
+        const quantity = parseInt(document.getElementById('quantity').value);
+        const location = document.getElementById('location').value;
+        const sku = document.getElementById('sku').value;
+        try {
+          const r = await fetch('/api/v1/items', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({name, quantity, location, sku})});
+          if (!r.ok) {
+            const err = await r.json();
+            alert('Create failed: ' + (err.error || r.statusText));
+            return;
+          }
+          document.getElementById('name').value = '';
+          document.getElementById('quantity').value = '';
+          document.getElementById('location').value = '';
+          document.getElementById('sku').value = '';
+          fetchItems();
+        } catch (e) {
+          alert('Create failed: ' + e);
+        }
+      });
+
+      fetchItems();
+    </script>
+  </body>
+</html>

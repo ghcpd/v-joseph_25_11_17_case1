@@ -1,0 +1,12 @@
+{"id": "cda04a4a-8e60-4a50-9d9a-400cb5bef21d", "name": "Widget", "quantity": 10, "location": "A1", "sku": null, "created_at": "2025-11-17T05:50:12Z", "updated_at": "2025-11-17T05:50:12Z"}
+{"id": "5044d799-a2d8-4992-9db4-660418625623", "name": "Gadget", "quantity": 5, "location": "B2", "sku": null, "created_at": "2025-11-17T05:50:12Z", "updated_at": "2025-11-17T05:50:12Z"}
+{"id": "ae3680fb-1279-46df-8c3a-307b6ae660ed", "name": "Modify", "quantity": 9, "location": null, "sku": null, "created_at": "2025-11-17T05:50:12Z", "updated_at": "2025-11-17T05:50:12Z"}
+{"id": "9a61df6e-57e9-48ac-9806-31e400dca067", "name": "Widget", "quantity": 10, "location": "A1", "sku": null, "created_at": "2025-11-17T05:51:25Z", "updated_at": "2025-11-17T05:51:25Z"}
+{"id": "95939336-54ed-4356-8c4b-ffedc2cd4850", "name": "Gadget", "quantity": 5, "location": "B2", "sku": null, "created_at": "2025-11-17T05:51:25Z", "updated_at": "2025-11-17T05:51:25Z"}
+{"id": "2c8e073c-a173-431a-9f06-9ec739529e32", "name": "Modify", "quantity": 9, "location": null, "sku": null, "created_at": "2025-11-17T05:51:25Z", "updated_at": "2025-11-17T05:51:25Z"}
+{"id": "a40a7650-aa46-494f-aefd-55ade3da2645", "name": "Widget", "quantity": 10, "location": "A1", "sku": null, "created_at": "2025-11-17T05:53:09Z", "updated_at": "2025-11-17T05:53:09Z"}
+{"id": "882a0ea6-ee03-4a46-bae1-38302e355450", "name": "Gadget", "quantity": 5, "location": "B2", "sku": null, "created_at": "2025-11-17T05:53:09Z", "updated_at": "2025-11-17T05:53:09Z"}
+{"id": "db265348-b725-4c1d-88e5-15bfcd25046b", "name": "Modify", "quantity": 9, "location": null, "sku": null, "created_at": "2025-11-17T05:53:09Z", "updated_at": "2025-11-17T05:53:09Z"}
+{"id": "854974e5-ea9d-4958-8cf3-4450cb507153", "name": "item1", "quantity": 12, "location": "wuxi2", "sku": "—", "created_at": "2025-11-17T06:15:06Z", "updated_at": "2025-11-17T06:20:17Z"}
+{"id": "499f0ae6-44d9-479b-b3a9-3c50917f42bb", "name": "Widget", "quantity": 10, "location": "A1", "sku": null, "created_at": "2025-11-17T06:18:27Z", "updated_at": "2025-11-17T06:18:27Z"}
+{"id": "ba41db70-7a7a-46d9-912f-2d2f7fc71d19", "name": "Gadget", "quantity": 5, "location": "B3", "sku": "—", "created_at": "2025-11-17T06:18:27Z", "updated_at": "2025-11-17T06:20:10Z"}
