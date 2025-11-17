@@ -8,7 +8,7 @@ Follow the user request to build or modify a **Flask-based Inventory Management 
 Work iteratively: **plan → edit → run → verify → refine**.
 Keep each code change minimal, explain what you did, and ensure the app runs successfully after each step.
 
-The server must **start with a single command** (`python app.py`) and **listen on port 5000**.
+The server must **start with a single command** (`python app.py`) and **listen on port 5004**.
 
 ---
 
@@ -28,7 +28,7 @@ The server must **start with a single command** (`python app.py`) and **listen o
 if __name__ == "__main__":
     from inventory import create_app
     app = create_app()
-    app.run(host="0.0.0.0", port=5000)
+    app.run(host="0.0.0.0", port=5004)
 ```
 
 ---
@@ -67,7 +67,7 @@ if __name__ == "__main__":
 
 * Ensure **base files exist**:
 
-  * `app.py` → unified startup command (`python app.py`) on port 5000
+  * `app.py` → unified startup command (`python app.py`) on port 5004
   * `requirements.txt` → Flask and dependencies
   * `data/items.jsonl` → empty file if missing
   * `inventory/__init__.py`, `routes.py`, `storage.py`, `models.py`, `utils.py`
@@ -98,7 +98,7 @@ python app.py
 4. **Run & Verify**
 
 * Start or restart the Flask server.
-* Check that `http://localhost:5000` responds successfully.
+* Check that `http://localhost:5004` responds successfully.
 * Fix any runtime or API errors immediately.
 
 5. **UI/UX**
@@ -114,7 +114,7 @@ python app.py
 
 6. **Deliverables**
 
-* A working **Flask webapp served on port 5000**
+* A working **Flask webapp served on port 5004**
 * requirements.txt — Python dependencies.
 * setup.sh — local environment setup.
 * run_test.sh — demo script for end-to-end test, including automated tests.
